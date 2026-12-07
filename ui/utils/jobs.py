@@ -70,7 +70,7 @@ def _kill_process_tree(proc: subprocess.Popen, sig: int, process_group_id=None) 
 
 def request_stop() -> str:
     """Handler for the "Stop" button. Called with queue=False."""
-    global _process, _stop_requested
+    global _stop_requested
     with _lock:
         _stop_requested = True
         proc = _process
@@ -147,10 +147,12 @@ def run_job(title: str, commands: list, prefix: str = ""):
         lines.extend(prefix.split("\n"))
     yield "\n".join(lines)
 
+    stopped_before_start = False
     try:
         for cmd in commands:
             with _lock:
                 if _stop_requested:
+                    stopped_before_start = True
                     break
             lines.append(f"$ {' '.join(cmd)}")
             proc = _spawn(cmd)
@@ -220,5 +222,9 @@ def run_job(title: str, commands: list, prefix: str = ""):
             _process = None
             _process_group_id = None
 
+    if stopped_before_start:
+        lines.append("⏹ Stopped by user.")
+        yield "\n".join(lines)
+        return
     lines.append("✓ Done.")
     yield "\n".join(lines)

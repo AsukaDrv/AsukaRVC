@@ -34,6 +34,7 @@ from ui.tabs.common import (
     AUDIO_EXTENSIONS,
     ensure_rvc_models_dir,
     extract_zip,
+    safe_model_name,
     get_current_models,
     load_public_models_json,
     output_dir,
@@ -200,11 +201,9 @@ def _download_voice_model(url: str, dir_name: str) -> str:
     """Voice-model download with the same semantics as the Gradio downloader
     tab (HuggingFace / Pixeldrain / multi-file links), without Gradio objects."""
     url = (url or "").strip()
-    dir_name = (dir_name or "").strip()
     if not url:
         raise ValueError("Download link is required.")
-    if not dir_name:
-        raise ValueError("Model name is required.")
+    dir_name = safe_model_name(dir_name)
 
     zip_name = url.split("/")[-1]
     extraction_folder = os.path.join(rvc_models_dir, dir_name)
@@ -253,9 +252,10 @@ def start_model_download(req: ModelDownloadRequest):
 
 @router.post("/jobs/model-upload")
 async def start_model_upload(file: UploadFile = File(...), name: str = Form(...)):
-    dir_name = (name or "").strip()
-    if not dir_name:
-        raise HTTPException(status_code=400, detail="Model name is required.")
+    try:
+        dir_name = safe_model_name(name)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     if not (file.filename or "").lower().endswith(".zip"):
         raise HTTPException(status_code=400, detail="The model archive must be a .zip file.")
 
@@ -571,8 +571,9 @@ def _train_module():
 def _train_state(model_name: str) -> dict:
     """Artifact availability for the three data-preparation steps."""
     train_module = _train_module()
-    name = (model_name or "").strip()
-    if not name:
+    try:
+        name = safe_model_name(model_name)
+    except ValueError:
         return {"name": "", "sliced": False, "features": False, "index": False, "filelist": False}
     exp_dir = train_module._exp_dir(name)
     data_dir = os.path.join(exp_dir, "data")

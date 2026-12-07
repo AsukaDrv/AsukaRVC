@@ -28,18 +28,6 @@ def get_padding(kernel_size, dilation=1):
     return int((kernel_size * dilation - dilation) / 2)
 
 
-def convert_pad_shape(pad_shape):
-    """
-    Convert the pad shape to a list of integers.
-
-    Args:
-        pad_shape: The pad shape..
-    """
-    l = pad_shape[::-1]
-    pad_shape = [item for sublist in l for item in sublist]
-    return pad_shape
-
-
 def kl_divergence(m_p, logs_p, m_q, logs_q):
     """
     Calculate the KL divergence between two distributions.
@@ -197,6 +185,28 @@ def sequence_mask(length: torch.Tensor, max_length: Optional[int] = None):
         max_length = length.max()
     x = torch.arange(max_length, dtype=length.dtype, device=length.device)
     return x.unsqueeze(0) < length.unsqueeze(1)
+
+
+def grad_norm(parameters, norm_type=2.0):
+    """
+    Compute the global gradient norm of an iterable of parameters.
+
+    Parameters without gradients are ignored. Returns 0.0 when no parameter
+    has a gradient, so the value can always be logged as a float.
+
+    Args:
+        parameters: Iterable of tensors (e.g. ``model.parameters()``).
+        norm_type: Order of the norm (default: L2).
+    """
+    if isinstance(parameters, torch.Tensor):
+        parameters = [parameters]
+    grads = [p.grad.detach() for p in parameters if p.grad is not None]
+    if not grads:
+        return 0.0
+    total = torch.norm(
+        torch.stack([torch.norm(g, norm_type) for g in grads]), norm_type
+    )
+    return float(total)
 
 
 def clip_grad_value(parameters, clip_value, norm_type=2):

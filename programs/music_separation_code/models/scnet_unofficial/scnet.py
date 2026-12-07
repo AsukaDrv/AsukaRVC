@@ -55,7 +55,7 @@ class BandSplit(nn.Module):
     ):
         super().__init__()
         self.dim_inputs = dim_inputs
-        self.to_features = ModuleList([])
+        self.to_features = nn.ModuleList([])
 
         for dim_in in dim_inputs:
             net = nn.Sequential(

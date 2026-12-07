@@ -304,6 +304,30 @@ class OverlappingMaskEstimationModule(MaskEstimationModuleBase):
         return masks
 
 
+class MultAddMaskEstimationModule(OverlappingMaskEstimationModule):
+    """Mult-add mask estimator (``mult_add_mask=True``).
+
+    Not implemented in this repository yet. Use ``mult_add_mask=False``.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise NotImplementedError(
+            "mult_add_mask=True is not supported yet; set mult_add_mask=False in the model config."
+        )
+
+
+class PatchingMaskEstimationModule(OverlappingMaskEstimationModule):
+    """Patching (kernel-based) mask estimator for overlapping bands.
+
+    Not implemented in this repository yet. Use the non-patching overlapping model.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        raise NotImplementedError(
+            "Patching mask estimation is not supported yet; use the standard overlapping mask estimator."
+        )
+
+
 class MaskEstimationModule(OverlappingMaskEstimationModule):
     def __init__(
             self,

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import urllib.request
 import zipfile
@@ -74,6 +75,27 @@ def load_public_models():
                                  model['url'], ', '.join(model['tags'])])
     tags = list(public_models['tags'].keys())
     return gr.update(value=models_table), gr.update(choices=tags)
+
+
+_SAFE_MODEL_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_\-. ()\[\]]{0,99}$")
+
+
+def safe_model_name(name) -> str:
+    """Return a model/experiment name that is safe to use as a single directory name.
+
+    Rejects empty names, path separators, and ``..`` so user input can never
+    point outside the models or logs directories (path traversal).
+    Raises ``ValueError`` with a user-facing message otherwise.
+    """
+    cleaned = (name or "").strip()
+    if not cleaned:
+        raise ValueError("Model name is required.")
+    if ".." in cleaned or not _SAFE_MODEL_NAME.match(cleaned) or cleaned.endswith("."):
+        raise ValueError(
+            "Invalid model name. Use letters, digits, spaces, '_', '-', '.', '(', ')', '[' or ']' "
+            "(max 100 characters); it must not contain path separators."
+        )
+    return cleaned
 
 
 def extract_zip(extraction_folder, zip_name):

@@ -8,7 +8,9 @@ from models.bandit.core.model.bsrnn import BandsplitCoreBase
 from models.bandit.core.model.bsrnn.bandsplit import BandSplitModule
 from models.bandit.core.model.bsrnn.maskestim import (
     MaskEstimationModule,
-    OverlappingMaskEstimationModule
+    MultAddMaskEstimationModule,
+    OverlappingMaskEstimationModule,
+    PatchingMaskEstimationModule
 )
 from models.bandit.core.model.bsrnn.tfmodel import (
     ConvolutionalTimeFreqModule,

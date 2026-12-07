@@ -43,7 +43,9 @@ def _section_hint(code1: str, code2: str):
 
 
 def _exp_dir(model_name: str) -> str:
-    return os.path.join(training_logs_dir(), model_name.strip())
+    from ui.tabs.common import safe_model_name
+
+    return os.path.join(training_logs_dir(), safe_model_name(model_name))
 
 
 def _require_logs_dir() -> str:

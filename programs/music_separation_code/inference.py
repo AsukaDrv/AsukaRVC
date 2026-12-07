@@ -4,10 +4,8 @@ __author__ = "Roman Solovyev (ZFTurbo): https://github.com/ZFTurbo/"
 import argparse
 import time
 import librosa
-from tqdm import tqdm
 import sys
 import os
-import glob
 import torch
 import numpy as np
 import soundfile as sf

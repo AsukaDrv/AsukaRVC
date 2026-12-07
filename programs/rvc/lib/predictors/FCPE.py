@@ -515,6 +515,21 @@ class SelfAttention(nn.Module):
     def redraw_projection_matrix(self):
         self.fast_attention.redraw_projection_matrix()
 
+    @staticmethod
+    def _cross_attention(q, k, v, context_mask=None):
+        """Standard scaled dot-product attention from queries to context keys/values.
+
+        q: (batch, heads, n_query, dim), k/v: (batch, heads, n_context, dim),
+        context_mask: optional (batch, n_context) boolean mask, True = keep.
+        """
+        scale = q.shape[-1] ** -0.5
+        logits = torch.einsum("bhid,bhjd->bhij", q, k) * scale
+        if context_mask is not None:
+            keep = context_mask[:, None, None, :].bool()
+            logits = logits.masked_fill(~keep, -torch.finfo(logits.dtype).max)
+        weights = logits.softmax(dim=-1)
+        return torch.einsum("bhij,bhjd->bhid", weights, v)
+
     def forward(
         self,
         x,
@@ -541,7 +556,7 @@ class SelfAttention(nn.Module):
                 global_mask = context_mask[:, None, :, None]
                 v.masked_fill_(~global_mask, 0.0)
             if cross_attend:
-                pass  # TODO: Implement cross-attention
+                out = self._cross_attention(q, k, v, context_mask)
             else:
                 out = self.fast_attention(q, k, v)
             attn_outs.append(out)
@@ -827,10 +842,10 @@ class DotDict(dict):
 
 class F0Predictor(object):
     def compute_f0(self, wav, p_len):
-        pass
+        raise NotImplementedError("Subclasses must implement compute_f0().")
 
     def compute_f0_uv(self, wav, p_len):
-        pass
+        raise NotImplementedError("Subclasses must implement compute_f0_uv().")
 
 
 class FCPEF0Predictor(F0Predictor):

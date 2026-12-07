@@ -11,8 +11,6 @@ The classic Gradio Blocks UI remains available through ``ui/app.py`` without
 the ``--ui web`` flag; both modes share one code base and one server stack.
 """
 
-import os
-
 import gradio as gr
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import RedirectResponse

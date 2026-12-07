@@ -13,7 +13,6 @@ import logging
 import threading
 import time
 import uuid
-from collections import deque
 from dataclasses import dataclass, field
 
 import gradio as gr
@@ -198,7 +197,6 @@ class JobManager:
             name=f"webui-job-{job.id}",
             daemon=True,
         )
-        self._update(job, status="pending")
         worker.start()
         return job
 
@@ -212,7 +210,6 @@ class JobManager:
             name=f"webui-job-{job.id}",
             daemon=True,
         )
-        self._update(job, status="pending")
         worker.start()
         return job
 
@@ -250,9 +247,7 @@ class JobManager:
     def _thread_commands(self, job: Job, commands: list, prefix: str) -> None:
         self._update(job, status="running")
         try:
-            last_text = ""
             for text in run_job(job.title, commands, prefix):
-                last_text = text
                 self._replace_log(job, text)
             self._finish(job, stopped_marker="Stopped by user")
         except gr.Error as error:

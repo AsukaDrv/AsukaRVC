@@ -15,6 +15,12 @@ class RMSNorm(nn.Module):
 class MambaModule(nn.Module):
     def __init__(self, d_model, d_state, d_conv, d_expand):
         super().__init__()
+        try:
+            from mamba_ssm.modules.mamba_simple import Mamba
+        except ImportError as error:
+            raise ImportError(
+                "use_mamba=True requires the 'mamba-ssm' package (pip install mamba-ssm)."
+            ) from error
         self.norm = RMSNorm(dim=d_model)
         self.mamba = Mamba(
                 d_model=d_model, 

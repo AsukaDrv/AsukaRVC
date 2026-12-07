@@ -19,7 +19,7 @@ try:
     index_filepath = os.path.join(exp_dir, index_filename)
 
     if os.path.exists(index_filepath):
-        pass
+        print(f"Index already exists, skipping generation: '{index_filepath}'")
     else:
         npys = []
         listdir_res = sorted(os.listdir(feature_dir))
@@ -30,7 +30,11 @@ try:
             phone = np.load(file_path)
             npys.append(phone)
 
-        big_npy = np.concatenate(npys, axis=0)
+        if not npys:
+            raise FileNotFoundError(f"No HuBERT features found in '{feature_dir}'. Run feature extraction first.")
+
+        big_npy = np.concatenate(npys, axis=0).astype(np.float32)
+        feature_dim = big_npy.shape[1]  # 256 for v1 models, 768 for v2 models
 
         big_npy_idx = np.arange(big_npy.shape[0])
         np.random.shuffle(big_npy_idx)
@@ -51,7 +55,7 @@ try:
 
         n_ivf = min(int(16 * np.sqrt(big_npy.shape[0])), big_npy.shape[0] // 39)
 
-        index_added = faiss.index_factory(768, f"IVF{n_ivf},Flat")
+        index_added = faiss.index_factory(feature_dim, f"IVF{n_ivf},Flat")
         index_ivf_added = faiss.extract_index_ivf(index_added)
         index_ivf_added.nprobe = 1
 
