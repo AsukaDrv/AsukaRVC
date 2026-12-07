@@ -62,6 +62,11 @@ def inference_tab():
             show_file_upload_button.click(swap_visibility, outputs=[file_upload_col, yt_link_col, song_input, local_file])
             show_yt_link_button.click(swap_visibility, outputs=[yt_link_col, file_upload_col, song_input, local_file])
 
+        with gr.Row(equal_height=True):
+            generate_btn = gr.Button('Generate cover', variant='primary', elem_id='generate-btn', scale=3)
+            clear_btn = gr.ClearButton(value='Clear', components=[song_input, rvc_model, local_file], variant='secondary', scale=1)
+        ai_cover = gr.Audio(label='AI Cover', elem_id='ai-cover-output', interactive=False)
+
         with gr.Accordion('Separation Models', open=False):
             gr.Markdown('### Choose which models to use for each separation step')
             with gr.Row():
@@ -180,11 +185,6 @@ def inference_tab():
         else:
             save_drive = gr.Checkbox(value=False, visible=False, label='Auto-save the result to Google Drive')
             drive_folder = gr.Textbox(visible=False, value=DEFAULT_DRIVE_FOLDER, label='Drive folder (under MyDrive)')
-
-        with gr.Row():
-            clear_btn = gr.ClearButton(value='Clear', components=[song_input, rvc_model, keep_files, local_file])
-            generate_btn = gr.Button("Generate", variant='primary')
-        ai_cover = gr.Audio(label='AI Cover')
 
         ref_btn.click(update_models_list, None, outputs=rvc_model)
         is_webui = gr.Number(value=1, visible=False)

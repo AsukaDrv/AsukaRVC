@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta name="description" content="AsukaRVC — AI song covers with customizable RVC voice models." />
   <title>AsukaRVC</title>
   <link rel="stylesheet" href="assets/styles.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Cpath d='M10 22V10l12 6-12 6z' fill='white'/%3E%3C/svg%3E" />
@@ -18,7 +20,7 @@
     <div class="topbar-badges" id="topbar-badges"></div>
   </header>
 
-  <div class="job-banner" id="job-banner" hidden>
+  <div class="job-banner" id="job-banner" role="status" aria-live="polite" hidden>
     <span class="spinner" aria-hidden="true"></span>
     <div class="job-info">
       <strong id="job-title">Running…</strong>
@@ -28,10 +30,10 @@
     <button class="btn btn-danger btn-sm" id="job-stop">Stop</button>
   </div>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="inference" role="tab">Inference</button>
-    <button class="tab" data-tab="models" role="tab">Models</button>
-    <button class="tab" data-tab="train" role="tab">Train</button>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-tab="inference" role="tab" id="tab-btn-inference" aria-controls="tab-inference" aria-selected="true">Inference</button>
+    <button class="tab" data-tab="models" role="tab" id="tab-btn-models" aria-controls="tab-models" aria-selected="false">Models</button>
+    <button class="tab" data-tab="train" role="tab" id="tab-btn-train" aria-controls="tab-train" aria-selected="false">Train</button>
   </nav>
 
   <main class="container">
@@ -47,7 +49,7 @@
         </div>
 
         <div id="source-file-block">
-          <div class="dropzone" id="dropzone" tabindex="0">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose an audio file">
             <input type="file" id="audio-file-input" accept=".mp3,.m4a,.flac,.wav,.aac,.ogg,.wma,.alac,.aiff,.opus,.amr" hidden />
             <p class="dropzone-title">Drop an audio file here or click to browse</p>
             <p class="dropzone-hint">mp3 · m4a · flac · wav · aac · ogg · opus …</p>

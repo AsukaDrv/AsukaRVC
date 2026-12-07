@@ -27,7 +27,10 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 500px at 50% -180px, rgba(124, 92, 255, 0.16), transparent 70%),
+    var(--bg);
   color: var(--text);
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
@@ -39,6 +42,16 @@ code, .mono {
   background: var(--bg-elev-2);
   border-radius: 6px;
   padding: 1px 6px;
+}
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid #b8a4ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+button:focus-visible, .tab:focus-visible, .seg-btn:focus-visible, .chip:focus-visible {
+  outline-offset: 3px;
 }
 
 /* ------------------------------------------------------------- topbar */
@@ -92,15 +105,20 @@ code, .mono {
 .tabs {
   max-width: 1060px; margin: 0 auto;
   padding: 14px 24px 0;
-  display: flex; gap: 8px;
+  display: flex; gap: 6px;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
 }
+.tabs::-webkit-scrollbar { display: none; }
 
 .tab {
   appearance: none; border: 1px solid transparent; cursor: pointer;
   background: transparent; color: var(--text-dim);
-  padding: 9px 18px; font-size: 0.95rem; font-weight: 600;
+  padding: 9px 18px; font: inherit; font-size: 0.95rem; font-weight: 600;
   border-radius: 10px 10px 0 0;
   border-bottom: 2px solid transparent;
+  margin-bottom: -1px; white-space: nowrap; flex: none;
+  transition: color 0.15s, background 0.15s;
 }
 .tab:hover { color: var(--text); }
 .tab.active {
@@ -120,7 +138,9 @@ code, .mono {
   border-radius: var(--radius);
   padding: 18px 20px;
   box-shadow: var(--shadow);
+  transition: border-color 0.2s;
 }
+.card:hover { border-color: #353c50; }
 
 .card-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -399,6 +419,13 @@ input[type="range"]::-moz-range-thumb {
 .result-meta .mono { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
+.empty {
+  text-align: center; color: var(--text-dim);
+  padding: 28px 16px; border: 1px dashed var(--border);
+  border-radius: 10px; font-size: 0.9rem;
+}
+.empty strong { display: block; color: var(--text); margin-bottom: 4px; }
+
 /* ------------------------------------------------------------- toasts */
 
 .toasts {
@@ -425,4 +452,27 @@ input[type="range"]::-moz-range-thumb {
   text-align: center; color: var(--text-dim);
   font-size: 0.78rem; padding: 18px;
   border-top: 1px solid var(--border); margin-top: 20px;
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 720px) {
+  .topbar { padding: 12px 16px; }
+  .topbar-badges { display: none; }
+  .tabs { padding: 10px 16px 0; }
+  .container { padding: 16px 16px 40px; }
+  .card { padding: 16px; }
+  .job-banner { margin: 12px 16px 0; max-width: none; }
+  .log-drawer { margin: 12px 16px 0; max-width: none; }
+  .result-meta .mono { max-width: 100%; }
+  .btn { min-height: 40px; }
+  .toasts { left: 12px; right: 12px; max-width: none; bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

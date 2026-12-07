@@ -51,7 +51,12 @@ function bindSlider(id, fmt = (v) => v) {
 
 document.querySelectorAll(".tab").forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === button));
+    document.querySelectorAll(".tab").forEach((b) => {
+      const selected = b === button;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-selected", String(selected));
+      b.tabIndex = selected ? 0 : -1;
+    });
     document.querySelectorAll(".panel").forEach((panel) => { panel.hidden = panel.id !== `tab-${button.dataset.tab}`; });
     if (button.dataset.tab === "models") loadModelsTab();
     if (button.dataset.tab === "train") refreshTrainState();

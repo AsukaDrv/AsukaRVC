@@ -27,6 +27,7 @@ configure_logging_libs()
 setup_logging()
 
 from ui.tabs.common import IS_ZERO_GPU, ensure_rvc_models_dir
+from ui.theme import APP_CSS, build_header, build_theme
 
 # Make sure the voice model workspace (rvc_models dir + public index files)
 # exists before any tab lists its contents.
@@ -43,7 +44,8 @@ if __name__ == '__main__':
     parser.add_argument("--listen", action="store_true", default=False, help="Make the WebUI reachable from your local network.")
     parser.add_argument('--listen-host', type=str, help='The hostname that the server will use.')
     parser.add_argument('--listen-port', type=int, help='The listening port that the server will use.')
-    parser.add_argument('--theme', type=str, default="gradio/base", help='Set the theme (default: base)')
+    parser.add_argument('--theme', type=str, default=None,
+                        help='Gradio theme name (e.g. "soft"). Default: the built-in AsukaRVC violet theme.')
     parser.add_argument("--ssr", action="store_true", help="Enable SSR (Server-Side Rendering)")
     args = parser.parse_args()
 
@@ -63,7 +65,8 @@ if __name__ == '__main__':
         # Older versions still expect it in the constructor, so pick the right
         # spot based on the installed major version.
         gradio_major = int(gr.__version__.split('.')[0])
-        blocks_kwargs = {'title': 'AsukaRVC V3', 'fill_width': True, 'fill_height': True}
+        theme = build_theme() if args.theme is None else args.theme
+        blocks_kwargs = {'title': 'AsukaRVC', 'fill_width': True}
         launch_kwargs = {
             'share': args.share_enabled,
             'debug': args.share_enabled,
@@ -72,14 +75,17 @@ if __name__ == '__main__':
             'server_port': args.listen_port,
             'ssr_mode': args.ssr,
         }
+        # Gradio 6 moved theme and css from Blocks() to launch(); pass them where each version expects.
         if gradio_major >= 6:
-            launch_kwargs['theme'] = args.theme
+            launch_kwargs['theme'] = theme
+            launch_kwargs['css'] = APP_CSS
         else:
-            blocks_kwargs['theme'] = args.theme
+            blocks_kwargs['theme'] = theme
+            blocks_kwargs['css'] = APP_CSS
 
         with gr.Blocks(**blocks_kwargs) as app:
 
-            gr.Label(f'AsukaRVC V3 {"ZeroGPU mode" if IS_ZERO_GPU else ""} created with ❤️', show_label=False)
+            gr.HTML(build_header(zero_gpu=IS_ZERO_GPU))
             if IS_ZERO_GPU:
                 gr.Markdown(
                     """
@@ -100,6 +106,6 @@ if __name__ == '__main__':
                 training_tab()
 
         print("-----------")
-        print("AsukaRVC V3")
+        print("AsukaRVC")
         print("-----------")
         app.launch(**launch_kwargs)
