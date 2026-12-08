@@ -78,10 +78,10 @@ if __name__ == '__main__':
         # Gradio 6 moved theme and css from Blocks() to launch(); pass them where each version expects.
         if gradio_major >= 6:
             launch_kwargs['theme'] = theme
-            launch_kwargs['css'] = APP_CSS
+        #    launch_kwargs['css'] = APP_CSS
         else:
             blocks_kwargs['theme'] = theme
-            blocks_kwargs['css'] = APP_CSS
+        #    blocks_kwargs['css'] = APP_CSS
 
         with gr.Blocks(**blocks_kwargs) as app:
 
