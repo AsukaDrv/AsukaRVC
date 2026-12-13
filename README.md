@@ -76,3 +76,9 @@ python -m programs.core -i <song-url-or-path> -dir <rvc_model_folder> -p 1 --no-
 
 - [AICoverGen](https://github.com/SociallyIneptWeeb/AICoverGen)
 -  [MuXVS](https://github.com/MuXolotl/MuXVS.git)
+
+
+
+----
+
+Legacy version aviliable [https://github.com/AsukaDrv/AsukaRVC-Legacy.git](https://github.com/AsukaDrv/AsukaRVC-Legacy.git)
